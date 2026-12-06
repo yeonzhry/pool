@@ -33,11 +33,15 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([bytes], { type: m[1] });
 }
 
+// An env value as pasted: trims spaces / quotes and a leading "NAME=" (a whole .env line
+// pasted into the host's value box)
+const env = (name) => (process.env[name] || '').trim().replace(new RegExp(`^${name}\\s*=\\s*`), '').replace(/^["']|["']$/g, '').trim();
+
 const styleRef = async () => new Blob([await readFile(STYLE_REF)], { type: 'image/jpeg' });
 
 // Cloudflare Workers AI: multipart form, reply { result: { image: base64 } }
 async function cloudflare(garment) {
-  const model = process.env.CF_IMAGE_MODEL || '@cf/black-forest-labs/flux-2-klein-4b';
+  const model = env('CF_IMAGE_MODEL') || '@cf/black-forest-labs/flux-2-klein-4b';
   const form = new FormData();
   form.append('prompt', PROMPT);
   form.append('input_image_0', garment, 'garment.jpg');
@@ -45,13 +49,19 @@ async function cloudflare(garment) {
   form.append('height', '1024');
 
   const r = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/ai/run/${model}`,
-    { method: 'POST', headers: { Authorization: `Bearer ${process.env.CF_API_TOKEN}` }, body: form },
+    `https://api.cloudflare.com/client/v4/accounts/${env('CF_ACCOUNT_ID')}/ai/run/${model}`,
+    { method: 'POST', headers: { Authorization: `Bearer ${env('CF_API_TOKEN')}` }, body: form },
   );
   const json = await r.json().catch(() => ({}));
   if (!r.ok || json.success === false) {
-    const msg = json?.errors?.[0]?.message || `Image service answered ${r.status}`;
-    return { status: r.status === 400 ? 400 : 502, error: msg };
+    // The details (they can contain the account id) go to the server log, not the visitor
+    console.error('[loop] Cloudflare', r.status, JSON.stringify(json?.errors || json).slice(0, 500));
+    const msg = r.status === 429
+      ? 'Too many lamps today. Try again tomorrow.'
+      : r.status === 401 || r.status === 403 || r.status === 404
+        ? 'The lamp workshop is closed. (Check the Cloudflare keys on the server.)'
+        : 'The image service had a problem. Try again.';
+    return { status: 502, error: msg };
   }
   const b64 = json?.result?.image ?? json?.image;
   if (!b64) return { status: 502, error: 'No image came back. Try again.' };
@@ -63,7 +73,7 @@ async function cloudflare(garment) {
 // OpenAI image edit (fallback)
 async function openai(garment) {
   const form = new FormData();
-  form.append('model', process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1');
+  form.append('model', env('OPENAI_IMAGE_MODEL') || 'gpt-image-1');
   form.append('prompt', PROMPT.replaceAll('image 0', 'the first image') +
     ' Match the second image (a pool lamp) in shape and photo style only, not its fabric.');
   form.append('image[]', garment, 'garment.jpg');
@@ -74,12 +84,13 @@ async function openai(garment) {
 
   const r = await fetch('https://api.openai.com/v1/images/edits', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    headers: { Authorization: `Bearer ${env('OPENAI_API_KEY')}` },
     body: form,
   });
   const json = await r.json().catch(() => ({}));
   if (!r.ok) {
-    return { status: r.status === 400 ? 400 : 502, error: json?.error?.message || `Image service answered ${r.status}` };
+    console.error('[loop] OpenAI', r.status, JSON.stringify(json?.error || json).slice(0, 500));
+    return { status: 502, error: 'The image service had a problem. Try again.' };
   }
   const b64 = json?.data?.[0]?.b64_json;
   if (!b64) return { status: 502, error: 'No image came back. Try again.' };
@@ -95,8 +106,8 @@ export default async function handler(req, res) {
   };
 
   if (req.method !== 'POST') return send(405, { error: 'POST only' });
-  const useCf = process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN;
-  if (!useCf && !process.env.OPENAI_API_KEY) {
+  const useCf = env('CF_ACCOUNT_ID') && env('CF_API_TOKEN');
+  if (!useCf && !env('OPENAI_API_KEY')) {
     return send(500, { error: 'The lamp workshop is closed. (No image service key on the server.)' });
   }
 
