@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import Logo, { LetterL, LetterP, swapL, swapP } from '../components/Logo.jsx';
 import { reducedMotion } from '../styles/GlobalStyle.js';
+import { markIntroSeen } from '../lib/intro.js';
 
 // Intro (/onboarding): the logo letters swap LOP → POL, then on to the main page (/):
 // the big logo flies up into the header's logo spot while the dark room fades in
@@ -38,6 +39,7 @@ export default function Onboarding() {
   const navigate = useNavigate();
 
   const go = () => {
+    markIntroSeen();
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || still) { navigate('/', { replace: true }); return; }
     const html = document.documentElement;
