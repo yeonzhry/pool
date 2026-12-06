@@ -162,6 +162,20 @@ const SoundIcon = ({ off }) => (
 
 const clock = (t) => `${Math.floor(t / 60)}.${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+const FullIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+  </svg>
+);
+
+// Full screen: the video itself (iPhone Safari only allows its own video player)
+const fullscreen = (v) => {
+  if (!v) return;
+  if (v.requestFullscreen) v.requestFullscreen().catch(() => v.webkitEnterFullscreen?.());
+  else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+};
+
 export default function FilmControls({ film, className }) {
   const { now, total } = film.time;
   const fill = total ? `${(now / total) * 100}%` : '0%';
@@ -183,6 +197,9 @@ export default function FilmControls({ film, className }) {
       />
       <Icon type="button" onClick={film.toggleSound} aria-label={film.muted ? 'Sound on' : 'Sound off'}>
         <SoundIcon off={film.muted} />
+      </Icon>
+      <Icon type="button" onClick={() => fullscreen(film.ref.current)} aria-label="Full screen">
+        <FullIcon />
       </Icon>
     </Bar>
   );

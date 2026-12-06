@@ -27,7 +27,7 @@ const Stage = styled.main`
   background: ${(p) => (p.$on ? 'var(--bg)' : 'var(--navy)')};
   transition: background-color 1.4s ease;
   --lamp-h: clamp(18.75rem, 45vh, 32.5rem);
-  ${mobile} { --lamp-h: clamp(11rem, 30vh, 15rem); }
+  ${mobile} { --lamp-h: clamp(11rem, 30vh, 15rem); --light-r: 6.5rem; }   /* smaller lamp, smaller flashlight */
   touch-action: pan-y;   /* a vertical swipe still scrolls down to the footer */
   user-select: none;
   -webkit-user-select: none;

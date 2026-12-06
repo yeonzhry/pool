@@ -105,7 +105,14 @@ const Box = styled.div`
   pointer-events: none;
   z-index: -1;
 
-  ${mobile} { width: calc(100% - 2rem); height: calc(100% - 8rem); top: calc(50% + 2.5rem); }
+  /* Phones: from under the header to the bottom of the page, so it grows with whatever
+     is on it (the finished card is taller than the screen) */
+  ${mobile} {
+    width: calc(100% - 2rem);
+    top: 5rem; bottom: 1.5rem;
+    height: auto;
+    transform: translateX(-50%);
+  }
 `;
 
 /* Drop zone: an empty polaroid waiting for a photo */

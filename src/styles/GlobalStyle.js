@@ -71,6 +71,10 @@ export const GlobalStyle = createGlobalStyle`
   a:hover { opacity: .7; }
 
   /* Archive ⇄ detail (src/lib/pieceTransition.js): the two photos fly, the rest fades */
+  /* A video in full screen shows the whole frame, on black */
+  video:fullscreen { object-fit: contain; background: #000; }
+  video:-webkit-full-screen { object-fit: contain; background: #000; }
+
   ::view-transition-group(piece-1),
   ::view-transition-group(piece-2) {
     animation-duration: .85s;
