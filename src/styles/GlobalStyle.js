@@ -1,0 +1,96 @@
+import { createGlobalStyle } from 'styled-components';
+
+// pool — shared tokens and resets
+export const GlobalStyle = createGlobalStyle`
+  /* DX고딕: one family, the weight picks the file (DX고딕10 → 100 … DX고딕70 → 700).
+     Body text is 400 (DX고딕40), the header is 600 (DX고딕60). */
+  @font-face {
+    font-family: "DX Gothic";
+    src: url("/fonts/DX고딕10.ttf") format("truetype");
+    font-weight: 100;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "DX Gothic";
+    src: url("/fonts/DX고딕20.ttf") format("truetype");
+    font-weight: 200;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "DX Gothic";
+    src: url("/fonts/DX고딕30.ttf") format("truetype");
+    font-weight: 300;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "DX Gothic";
+    src: url("/fonts/DX고딕40.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "DX Gothic";
+    src: url("/fonts/DX고딕60.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "DX Gothic";
+    src: url("/fonts/DX고딕70.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  :root {
+    --lime: #EAEA92;
+    --bg: #F1F1B3;      /* page background (light pages, Main when lit) */
+    --navy: #072647;
+    --rust: #A53216;
+    --font: "DX Gothic", system-ui, sans-serif;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* Form controls don't inherit the font by default: everything is DX Gothic */
+  input, textarea, button, select, input::file-selector-button { font-family: inherit; }
+
+  html, body { margin: 0; height: 100%; }
+
+  body {
+    font-family: var(--font);
+    font-weight: 400;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img { display: block; }
+
+  button { font: inherit; }
+
+  a:hover { opacity: .7; }
+
+  /* Archive ⇄ detail (src/lib/pieceTransition.js): the two photos fly, the rest fades */
+  ::view-transition-group(piece-1),
+  ::view-transition-group(piece-2) {
+    animation-duration: .85s;
+    animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+  }
+  ::view-transition-group(piece-2) { animation-delay: 60ms; }
+  ::view-transition-old(root) { animation: vt-fade-out .35s ease both; }
+  ::view-transition-new(root) { animation: vt-fade-in .45s ease .4s both; }
+  @keyframes vt-fade-out { to { opacity: 0; } }
+
+  /* Onboarding → main: the logo flies up into the header, the dark room fades in over the lime */
+  ::view-transition-group(pool-logo) {
+    animation-duration: 1s;
+    animation-timing-function: cubic-bezier(.65, 0, .25, 1);
+  }
+  html.vt-intro::view-transition-old(root) { animation: none; }
+  html.vt-intro::view-transition-new(root) { animation: vt-fade-in 1s ease .15s both; }
+  @keyframes vt-fade-in { from { opacity: 0; } }
+`;
+
+// Breakpoint, for media queries inside styled components
+export const mobile = '@media (max-width: 40rem)';
+export const reducedMotion = '@media (prefers-reduced-motion: reduce)';
