@@ -10,7 +10,7 @@ const SNAP_DISTANCE = 3.75; // rem: how close a drop has to be to count as "sewn
 const dragSize = () => (window.matchMedia('(max-width: 40rem)').matches ? '2.75rem' : '4rem');
 
 // Touch screens (no hover): no flashlight following the finger and no dragging.
-// Tap the dark to move the light there; tap the button and it flies back onto the lamp.
+// Drag a finger across the dark (or tap) to move the light; tap the button and it flies back onto the lamp.
 const isTouch = () => window.matchMedia('(hover: none)').matches;
 
 // rem → px, for comparing with pointer positions
@@ -35,7 +35,11 @@ const Stage = styled.main`
   }
   --lamp-h: clamp(18.75rem, 45vh, 32.5rem);
   ${mobile} { --lamp-h: clamp(11rem, 30vh, 15rem); --light-r: 6.5rem; }   /* smaller lamp, smaller flashlight */
-  touch-action: pan-y;   /* a vertical swipe still scrolls down to the footer */
+  /* dark: a finger drags the flashlight around (no scrolling); lit: a vertical swipe
+     scrolls down to the footer */
+  touch-action: ${(p) => (p.$on ? 'pan-y' : 'none')};
+  /* while a finger drags the light it follows at once (no glide) */
+  &[data-follow] { transition: background-color 1.4s ease; }
   user-select: none;
   -webkit-user-select: none;
 
@@ -206,7 +210,7 @@ const Hint = styled.p`
     .mouse { display: none; }
     .touch { display: inline; }
   }
-  ${mobile} { bottom: 1.75rem; padding: 0 1.5rem; font-size: .8125rem; }
+  ${mobile} { bottom: 2.5rem; padding: 0 1.5rem; font-size: .8125rem; line-height: 1.7; }
 `;
 
 /* Tiny corner text once the light is on */
@@ -336,8 +340,25 @@ export default function Main() {
     stageRef.current.style.setProperty('--ly', `${y}px`);
   };
 
+  // Touch: a finger on the dark (not on the button) drags the light along with it
+  const follow = useRef(false);
+  const onStageDown = (e) => {
+    if (isOn || !isTouch() || e.target.closest('button, a')) return;
+    follow.current = true;
+  };
+  const onStageUp = () => {
+    follow.current = false;
+    stageRef.current?.removeAttribute('data-follow');
+  };
+
   const onStageMove = (e) => {
-    if (e.pointerType !== 'mouse' && isTouch()) return; // touch: the light moves on tap
+    if (e.pointerType !== 'mouse' && isTouch()) {
+      if (!follow.current || isOn) return;
+      stageRef.current.setAttribute('data-follow', '');
+      const p = local(e);
+      setFlashlight(p.x, p.y);
+      return;
+    }
     const p = local(e);
     if (!isOn) setFlashlight(p.x, p.y);
     if (!dragging) return;
@@ -404,7 +425,7 @@ export default function Main() {
     : undefined;
 
   return (
-    <Stage ref={stageRef} $on={isOn} onPointerMove={onStageMove} onClick={onStageTap}>
+    <Stage ref={stageRef} $on={isOn} onPointerDown={onStageDown} onPointerMove={onStageMove} onPointerUp={onStageUp} onPointerCancel={onStageUp} onClick={onStageTap}>
       <Dark $on={isOn} aria-hidden="true" />
 
       <Header />
@@ -445,7 +466,8 @@ export default function Main() {
 
       <Hint $on={isOn}>
         <span className="mouse">Something fell off this lamp. Look around.</span>
-        <span className="touch">Something fell off this lamp. Tap the dark to look around.</span>
+        <span className="touch">Something fell off this lamp.
+          <br/>Drag across the dark to look around.</span>
       </Hint>
 
       <Say $on={isOn} aria-hidden={!isOn}>Who decided <br />it's useless?</Say>

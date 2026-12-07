@@ -76,9 +76,25 @@ export const GlobalStyle = createGlobalStyle`
   @property --lx { syntax: '<length-percentage>'; inherits: true; initial-value: 50%; }
   @property --ly { syntax: '<length-percentage>'; inherits: true; initial-value: 48%; }
 
-  /* A video in full screen shows the whole frame, on black */
-  video:fullscreen { object-fit: contain; background: #000; }
-  video:-webkit-full-screen { object-fit: contain; background: #000; }
+  /* A video in full screen shows the whole frame at its own shape (a 9:16 short stays
+     9:16, with black either side), whatever size / crop the page gives it */
+  /* (two rules: a browser that doesn't know one selector would drop a shared rule) */
+  video:fullscreen {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    background: #000 !important;
+  }
+  video:-webkit-full-screen {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    background: #000 !important;
+  }
 
   ::view-transition-group(piece-1),
   ::view-transition-group(piece-2) {
