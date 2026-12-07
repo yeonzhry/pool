@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import Header from '../components/Header.jsx';
-import { mobile } from '../styles/GlobalStyle.js';
+import { mobile, hoverable } from '../styles/GlobalStyle.js';
 
 // Loop: bring your own thrown-away garment. Upload a photo (and its story, if you like),
 // and pool sews it into a lamp: the photo goes to /api/loop (AI image,
@@ -128,7 +128,7 @@ const Drop = styled.label`
   outline-offset: .5rem;
   transition: transform .4s var(--ease-out);
 
-  &:hover { transform: scale(1.02); }
+  ${hoverable} { &:hover { transform: scale(1.02); } }
   &:focus-within { outline: .125rem solid var(--navy); outline-offset: .5rem; }
 
   span {

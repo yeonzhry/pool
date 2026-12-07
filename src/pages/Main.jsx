@@ -3,11 +3,15 @@ import styled, { css, keyframes } from 'styled-components';
 import Header from '../components/Header.jsx';
 import SrOnly from '../components/SrOnly.jsx';
 import { playSew, playUnsew } from '../lib/sounds.js';
-import { mobile, reducedMotion } from '../styles/GlobalStyle.js';
+import { mobile, reducedMotion, hoverable } from '../styles/GlobalStyle.js';
 
 const SNAP_DISTANCE = 3.75; // rem: how close a drop has to be to count as "sewn"
 // size of the button while it is being dragged (smaller on phones, where the lamp is smaller)
 const dragSize = () => (window.matchMedia('(max-width: 40rem)').matches ? '2.75rem' : '4rem');
+
+// Touch screens (no hover): no flashlight following the finger and no dragging.
+// Tap the dark to move the light there; tap the button and it flies back onto the lamp.
+const isTouch = () => window.matchMedia('(hover: none)').matches;
 
 // rem → px, for comparing with pointer positions
 const rem = (n) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -26,6 +30,9 @@ const Stage = styled.main`
   overflow: hidden;
   background: ${(p) => (p.$on ? 'var(--bg)' : 'var(--navy)')};
   transition: background-color 1.4s ease;
+  @media (hover: none) {
+    transition: background-color 1.4s ease, --lx .8s var(--ease-out), --ly .8s var(--ease-out);
+  }
   --lamp-h: clamp(18.75rem, 45vh, 32.5rem);
   ${mobile} { --lamp-h: clamp(11rem, 30vh, 15rem); --light-r: 6.5rem; }   /* smaller lamp, smaller flashlight */
   touch-action: pan-y;   /* a vertical swipe still scrolls down to the footer */
@@ -194,7 +201,12 @@ const Hint = styled.p`
   pointer-events: none;
   transition: opacity .6s ease;
 
-  ${mobile} { display: none; }
+  .touch { display: none; }
+  @media (hover: none) {
+    .mouse { display: none; }
+    .touch { display: inline; }
+  }
+  ${mobile} { bottom: 1.75rem; padding: 0 1.5rem; font-size: .8125rem; }
 `;
 
 /* Tiny corner text once the light is on */
@@ -231,7 +243,7 @@ const Switch = styled.button`
   color: inherit;
   cursor: pointer;
 
-  &:hover { opacity: .6; }
+  ${hoverable} { &:hover { opacity: .6; } }
   &:focus-visible { outline: .125rem solid var(--navy); outline-offset: .25rem; }
 `;
 
@@ -325,6 +337,7 @@ export default function Main() {
   };
 
   const onStageMove = (e) => {
+    if (e.pointerType !== 'mouse' && isTouch()) return; // touch: the light moves on tap
     const p = local(e);
     if (!isOn) setFlashlight(p.x, p.y);
     if (!dragging) return;
@@ -333,11 +346,19 @@ export default function Main() {
     setPos({ x: p.x, y: p.y, size: dragSize() });
   };
 
+  // Touch: a tap in the dark moves the light there
+  const onStageTap = (e) => {
+    if (isOn || !isTouch()) return;
+    const p = local(e);
+    setFlashlight(p.x, p.y);
+  };
+
   const onButtonDown = (e) => {
     // A new press: forget flags left over from the last drag (its click may never have fired)
     drag.current.justSewn = false;
     drag.current.moved = false;
     if (isOn) return; // when sewn, a press takes it off (onClick)
+    if (isTouch()) return; // touch: no dragging, a tap sews it on (onClick)
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = local(e);
@@ -383,7 +404,7 @@ export default function Main() {
     : undefined;
 
   return (
-    <Stage ref={stageRef} $on={isOn} onPointerMove={onStageMove}>
+    <Stage ref={stageRef} $on={isOn} onPointerMove={onStageMove} onClick={onStageTap}>
       <Dark $on={isOn} aria-hidden="true" />
 
       <Header />
@@ -422,7 +443,10 @@ export default function Main() {
         </LooseInner>
       </Loose>
 
-      <Hint $on={isOn}>Something fell off this lamp. Look around.</Hint>
+      <Hint $on={isOn}>
+        <span className="mouse">Something fell off this lamp. Look around.</span>
+        <span className="touch">Something fell off this lamp. Tap the dark to look around.</span>
+      </Hint>
 
       <Say $on={isOn} aria-hidden={!isOn}>Who decided <br />it's useless?</Say>
       <Say $on={isOn} $right aria-hidden={!isOn}>What was thrown <br />away comes back on</Say>

@@ -4,7 +4,7 @@ import styled, { keyframes } from 'styled-components';
 import Header from '../components/Header.jsx';
 import { PIECES, photo } from '../data/archive.js';
 import { goToPiece } from '../lib/pieceTransition.js';
-import { mobile } from '../styles/GlobalStyle.js';
+import { mobile, hoverable } from '../styles/GlobalStyle.js';
 
 // Archive: small polaroids of the 8 photos (each piece's garment and lamp) scattered
 // round a navy "Archive" label in the middle of an empty page. They hold still; the
@@ -99,7 +99,8 @@ const PhotoLink = styled(Link)`
 
   img { display: block; width: 100%; height: auto; }
 
-  &:hover, &:focus-visible { transform: scale(1.1); opacity: 1; }
+  &:focus-visible { transform: scale(1.1); opacity: 1; }
+  ${hoverable} { &:hover { transform: scale(1.1); opacity: 1; } }
   &:focus-visible { outline: .125rem solid var(--navy); outline-offset: .375rem; }
 `;
 
@@ -115,7 +116,8 @@ const Caption = styled.span`
   transform: translateY(-.25rem);
   transition: opacity .3s ease, transform .3s ease;
 
-  ${PhotoLink}:hover &, ${PhotoLink}:focus-visible & { opacity: 1; transform: none; }
+  ${PhotoLink}:focus-visible & { opacity: 1; transform: none; }
+  ${hoverable} { ${PhotoLink}:hover & { opacity: 1; transform: none; } }
   ${mobile} { display: none; }
 `;
 

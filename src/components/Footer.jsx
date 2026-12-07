@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import Logo from './Logo.jsx';
-import { mobile } from '../styles/GlobalStyle.js';
+import { mobile, hoverable } from '../styles/GlobalStyle.js';
 
 // A thin navy line at the bottom of every page (mounted in App.jsx): the pool mark and © on the left,
 // Instagram and e-mail on the right. One-screen pages fill the screen exactly, so it
@@ -21,7 +21,8 @@ const Band = styled.footer`
   font-size: .8125rem;
 
   a { color: inherit; text-decoration: none; }
-  a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: .25rem; }
+  a:focus-visible { text-decoration: underline; text-underline-offset: .25rem; }
+  ${hoverable} { a:hover { text-decoration: underline; text-underline-offset: .25rem; } }
   a[aria-label="pool home"]:hover { opacity: 1; }   /* no hover effect on the logo */
 
   ${mobile} { padding: 1rem 1.25rem; font-size: .75rem; }
@@ -50,7 +51,8 @@ const Insta = styled.a`
   display: block;
   width: 1.125rem; height: 1.125rem;
   svg { display: block; width: 100%; height: 100%; }
-  &:hover, &:focus-visible { opacity: .7; }
+  &:focus-visible { opacity: .7; }
+  ${hoverable} { &:hover { opacity: .7; } }
 `;
 
 export default function Footer() {

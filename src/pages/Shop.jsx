@@ -3,7 +3,7 @@ import styled, { keyframes } from 'styled-components';
 import Header from '../components/Header.jsx';
 import SrOnly from '../components/SrOnly.jsx';
 import { LAMPS, won } from '../data/shop.js';
-import { mobile, reducedMotion } from '../styles/GlobalStyle.js';
+import { mobile, reducedMotion, hoverable } from '../styles/GlobalStyle.js';
 
 // Shop: the lamps as polaroids in a grid, name and price under each.
 // Hover: the polaroid floats up and turns a little (same as the archive).
@@ -40,9 +40,11 @@ const Photo = styled.div`
 
   img { width: 100%; height: auto; }
 
-  li:hover &, li:focus-within & { animation: ${float} 2.4s ease-in-out infinite; }
+  li:focus-within & { animation: ${float} 2.4s ease-in-out infinite; }
+  ${hoverable} { li:hover & { animation: ${float} 2.4s ease-in-out infinite; } }
   ${reducedMotion} {
-    li:hover &, li:focus-within & { animation: none; transform: translateY(-.75rem); }
+    li:focus-within & { animation: none; transform: translateY(-.75rem); }
+    ${hoverable} { li:hover & { animation: none; transform: translateY(-.75rem); } }
   }
 `;
 

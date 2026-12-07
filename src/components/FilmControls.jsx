@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
+import { hoverable } from '../styles/GlobalStyle.js';
 
 // A thin control bar under a <video>: play / pause icon, a seek bar, sound icon.
 // Clicking the video itself also plays / pauses.
@@ -110,7 +111,7 @@ const Icon = styled.button`
   cursor: pointer;
 
   svg { width: 1rem; height: 1rem; display: block; }
-  &:hover { opacity: .6; }
+  ${hoverable} { &:hover { opacity: .6; } }
   &:focus-visible { outline: .125rem solid var(--navy); outline-offset: .125rem; }
 `;
 
@@ -144,8 +145,12 @@ const Seek = styled.input`
   }
   &::-moz-range-thumb { width: .625rem; height: .625rem; border: 0; border-radius: 50%; background: var(--navy); opacity: 0; }
 
-  &:hover::-webkit-slider-thumb, &:focus-visible::-webkit-slider-thumb { opacity: 1; }
-  &:hover::-moz-range-thumb, &:focus-visible::-moz-range-thumb { opacity: 1; }
+  &:focus-visible::-webkit-slider-thumb { opacity: 1; }
+  &:focus-visible::-moz-range-thumb { opacity: 1; }
+  ${hoverable} {
+    &:hover::-webkit-slider-thumb { opacity: 1; }
+    &:hover::-moz-range-thumb { opacity: 1; }
+  }
   &:focus-visible { outline: .125rem solid var(--navy); outline-offset: .125rem; }
 `;
 

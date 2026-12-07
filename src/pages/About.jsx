@@ -3,7 +3,7 @@ import styled, { keyframes } from 'styled-components';
 import Header from '../components/Header.jsx';
 import Logo, { LetterL, LetterP, swapL, swapP } from '../components/Logo.jsx';
 import FilmControls, { useFilm } from '../components/FilmControls.jsx';
-import { mobile } from '../styles/GlobalStyle.js';
+import { mobile, stitch } from '../styles/GlobalStyle.js';
 
 // About, top to bottom:
 //   1. The logo: the onboarding's LOP → POL swap (plays on arrival, again each time it
@@ -89,9 +89,7 @@ const Reason = styled.span`
   display: block;   /* the reason always on its own line, under the sentence */
   width: fit-content;
   color: var(--rust);
-  text-decoration: underline dashed var(--rust);
-  text-decoration-thickness: .045em;
-  text-underline-offset: .16em;
+  ${stitch('1.01em')}   /* line-height 1.1: baseline at .85em, the stitch .16em under it */
   white-space: pre;
   animation: ${rise} .35s var(--ease-out) both;
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import styled, { css } from 'styled-components';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
-import { mobile } from '../styles/GlobalStyle.js';
+import { mobile, hoverable } from '../styles/GlobalStyle.js';
 
 // Desktop: one centred row, About · Archive · [logo] · Shop · Loop.
 // Mobile: logo on the left, a hamburger on the right that opens a full-screen menu.
@@ -47,7 +47,8 @@ const Nav = styled.nav`
   }
   a[aria-current="page"] { text-decoration: underline; text-underline-offset: .375rem; }
   /* menu words turn rust on hover (quickly; the slow transition is for the lights on Main) */
-  .side a:hover, .side a:focus-visible { color: var(--rust); opacity: 1; transition-duration: .2s; }
+  .side a:focus-visible { color: var(--rust); opacity: 1; transition-duration: .2s; }
+  ${hoverable} { .side a:hover { color: var(--rust); opacity: 1; transition-duration: .2s; } }
 
   .side { display: flex; gap: 3.25rem; }
   .left { justify-content: flex-end; }
@@ -128,7 +129,8 @@ const Menu = styled.div`
   nav { display: flex; flex-direction: column; gap: 1.5rem; }
   a { color: var(--navy); text-decoration: none; }
   a[aria-current="page"] { text-decoration: underline; text-underline-offset: .375rem; }
-  a:hover, a:focus-visible { color: var(--rust); opacity: 1; }
+  a:focus-visible { color: var(--rust); opacity: 1; }
+  ${hoverable} { a:hover { color: var(--rust); opacity: 1; } }
 
   /* Only on mobile, even if left open while the window grows */
   @media (min-width: 40.0625rem) { display: none; }

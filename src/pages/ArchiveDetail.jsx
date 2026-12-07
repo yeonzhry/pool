@@ -5,7 +5,7 @@ import Header from '../components/Header.jsx';
 import FilmControls, { useFilm } from '../components/FilmControls.jsx';
 import { PIECES, photo } from '../data/archive.js';
 import { goToPiece } from '../lib/pieceTransition.js';
-import { mobile } from '../styles/GlobalStyle.js';
+import { mobile, stitch } from '../styles/GlobalStyle.js';
 
 // One piece. First screen: the garment that was thrown away → the lamp it became.
 // Scroll down: its short film rises in and plays while it's on screen.
@@ -102,6 +102,13 @@ const Info = styled.div`
 
   h1 { margin: 0; font-size: inherit; font-weight: 400; }
   p { margin: 0; }
+
+  /* Why it was thrown away: the reason in rust, on a running stitch (as on About) */
+  .reason { margin-top: .75rem; font-size: .9375rem; }
+  .reason span {
+    color: var(--rust);
+    ${stitch('1em')}   /* inline: its box is the font's 1em, baseline at .8em */
+  }
 `;
 
 const Nav = styled.nav`
@@ -187,6 +194,7 @@ export default function ArchiveDetail() {
           <Info>
             <h1>{piece.no} / {piece.name}</h1>
             <p>{piece.garment}</p>
+            <p className="reason">Thrown away for <span>{piece.reason}</span></p>
           </Info>
 
           {/* <ScrollCue aria-hidden="true">Scroll ↓ film</ScrollCue> */}

@@ -68,9 +68,14 @@ export const GlobalStyle = createGlobalStyle`
 
   button { font: inherit; }
 
-  a:hover { opacity: .7; }
+  /* hover effects only where there is a mouse (not on touch screens) */
+  @media (hover: hover) { a:hover { opacity: .7; } }
 
   /* Archive ⇄ detail (src/lib/pieceTransition.js): the two photos fly, the rest fades */
+  /* Main's flashlight position, registered so it can glide (touch: tap to move the light) */
+  @property --lx { syntax: '<length-percentage>'; inherits: true; initial-value: 50%; }
+  @property --ly { syntax: '<length-percentage>'; inherits: true; initial-value: 48%; }
+
   /* A video in full screen shows the whole frame, on black */
   video:fullscreen { object-fit: contain; background: #000; }
   video:-webkit-full-screen { object-fit: contain; background: #000; }
@@ -98,3 +103,22 @@ export const GlobalStyle = createGlobalStyle`
 // Breakpoint, for media queries inside styled components
 export const mobile = '@media (max-width: 40rem)';
 export const reducedMotion = '@media (prefers-reduced-motion: reduce)';
+// Hover effects: only on devices with a real hover (a mouse), never on touch screens
+export const hoverable = '@media (hover: hover)';
+
+// The running stitch under a reason: a dashed rust line drawn as ::after (iPhone Safari
+// draws a dashed text-decoration faintly or not at all). Put it on a positioned element;
+// $top = where the line goes from the element's top (DX Gothic: baseline at 0.8em of a
+// 1em box, plus half the extra line-height on a block).
+export const stitch = (top) => `
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    top: ${top};
+    height: max(.09375rem, .05em);
+    background: repeating-linear-gradient(90deg, var(--rust) 0 .16em, transparent .16em .28em);
+    pointer-events: none;
+  }
+`;
